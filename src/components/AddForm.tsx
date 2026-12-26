@@ -15,6 +15,7 @@ export function AddForm() {
   const [name, setName] = useState("");
   const queryClient = useQueryClient();
 
+  //   - useMutation ที่ mutationFn เป็น addRequest จาก ../api
   const add = useMutation({
     mutationFn: addRequest,
     onSuccess: () => {
@@ -22,12 +23,13 @@ export function AddForm() {
       return queryClient.invalidateQueries({ queryKey: ["items"] });
     },
   });
-
+//   - handleSubmit เรียก add.mutate(name)
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     add.mutate(name);
   }
-
+//   - สำเร็จ: ล้างช่อง แล้ว return queryClient.invalidateQueries(...)
+//   - ปุ่ม disabled ระหว่างรอ และแสดง <p role="alert"> เมื่อผิดพลาด
   return (
     <form onSubmit={handleSubmit}>
       <input
