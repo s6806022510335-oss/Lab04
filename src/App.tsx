@@ -1,5 +1,11 @@
 // App: ขอรายการจาก API แล้วแสดงผล
 //
+import { useQuery } from "@tanstack/react-query";
+import { getItems } from "./api";
+import { AddForm } from "./components/AddForm";
+import { EquipmentList } from "./components/EquipmentList";
+import { listAvailable } from "./domain/borrowRules";
+
 // CP1 ดึงด้วย fetch + useEffect
 //   - state 3 ตัว: items, loading (เริ่มที่ true), error (เริ่มที่ "")
 //   - useEffect เรียก getItems() จาก ./api
@@ -8,16 +14,46 @@
 //   - สำเร็จ: บรรทัดสรุป "มีอุปกรณ์ 4 รายการ · ว่าง 2" และ <EquipmentList items={items} />
 //     นับที่ว่างด้วย listAvailable(items) จาก ./domain/borrowRules
 //
+
 // CP2 เปลี่ยนเป็น useQuery
 //   - ครอบแอปด้วย QueryClientProvider ใน main.tsx ก่อน
 //   - ลบ useEffect และ state 3 ตัว ใช้ useQuery({ queryKey: ["items"], queryFn: getItems })
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
+
 export default function App() {
+  const { data: items, isPending, isError, error } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
+
+  if (isPending) {
+    return (
+      <main>
+        <h1>ระบบยืม-คืนอุปกรณ์</h1>
+        <p>กำลังโหลด...</p>
+      </main>
+    );
+  }
+
+  if (isError) {
+    return (
+      <main>
+        <h1>ระบบยืม-คืนอุปกรณ์</h1>
+        <p role="alert">{error.message}</p>
+      </main>
+    );
+  }
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <AddForm />
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
+      </p>
+      <EquipmentList items={items} />
     </main>
   );
 }
